@@ -1,23 +1,21 @@
 ## How it works
 
-This tile is a power-supply experiment with its own instruments. An MCU sets a voltage, applies a programmable current load, and reads back what happened to both quantities. For example, hold the voltage setting fixed, triple the load, and plot the measured voltage against measured current. All analog connections are on the die. The board carries only clock, reset and digital I/O.
+Set a voltage, change the load, and measure how well the source holds its output. The MCU controls the experiment over SPI. Both analog nodes stay inside the tile.
 
-![Signal paths from the host to the source and load, and back through the ADC.](powerlab-block.png)
+![Source, load and readback paths.](powerlab-block.png)
 
-The voltage loop senses the internal output node VTEST after a series limiter. The current loop adjusts a sink transistor until the drop across its nominal 4 kΩ resistor reaches the programmed reference. The ADC selects either VTEST or that resistor's voltage, VSENSE. The current channel measures the load branch. The output bleed, analog bias circuits and digital logic draw additional current outside that measurement.
+The voltage loop senses VTEST after a series limiter. The current loop adjusts a sink transistor until the drop across its nominal 4 kΩ resistor reaches the programmed reference. The ADC measures VTEST or the sense voltage, VSENSE. The latter gives the load-branch current. The bleed, bias and digital circuits draw additional current outside the sense resistor.
 
 ### Settings and readback
 
-Both settings use 5 bits (0 to 31). Each measurement uses 6 bits (0 to 63). At nominal 3.30 V supply, the ideal design scales are as follows.
-
-| Quantity | Ideal transfer | Example at 3.30 V |
+| Quantity | Ideal scale | At 3.30 V |
 | --- | --- | --- |
-| Voltage setting | VDD × (16 + VSET) / 64 | Code 0: 0.825 V. Code 31: 2.423 V. |
-| Load setting | VDD × ISET / (256 × Rsense) | About 3.22 µA per step, up to 99.9 µA. |
-| Voltage readback | V code × VDD / 64 | About 51.6 mV per count. |
-| Current readback | I code × VDD / (512 × Rsense) | About 1.61 µA per count. |
+| VSET, 0–31 | VDD × (16 + VSET) / 64 | 0.825 to 2.423 V |
+| ISET, 0–31 | VDD × ISET / (256 × Rsense) | 3.22 µA/step, up to 99.9 µA |
+| Voltage ADC, 0–63 | VDD / 64 per count | 51.6 mV/count |
+| Current ADC, 0–63 | VDD / (512 × Rsense) per count | 1.61 µA/count |
 
-These conversions use the ADC bin's lower threshold and nominal resistor value. Supply voltage, resistance, loop headroom and comparator offset affect the physical result. A zero voltage setting still requests a regulated voltage. Use the control register or PERMIT to turn the source off. Store the raw codes alongside any converted values.
+Multiply each raw ADC code by its scale for the nominal lower edge of its bin. Supply, resistance, headroom and offset affect accuracy. VSET zero still requests a regulated voltage. Use the control word or PERMIT to turn the source off.
 
 ### Protection and recovery
 
@@ -27,22 +25,17 @@ During sustained undervoltage, the analog circuit limits current. A recovery pat
 
 ![Extracted-layout simulations comparing recovery after a sustained short and a nanosecond short.](short-recovery.png)
 
-The two plots use the same simulated operating point and different time units. In the 20 µs case the output recovered to 90% in about 1.26 µs. The 6 ns fault released before the shutdown path fully responded. Its peak was 1.178 V from a pre-fault level of 0.916 V. Across twelve 20 µs fault simulations the 90% recovery time ranged from 1.26 to 20.25 µs, with no positive overshoot relative to the pre-fault voltage. The 1 Ohm short was applied to an internal node in simulation. The MCU can exercise programmed load steps on the board.
+At this simulated operating point the 20 µs fault recovers to 90% in 1.26 µs. The 6 ns fault releases before shutdown fully engages, giving a 1.178 V peak from 0.916 V. Across twelve simulated 20 µs faults, 90% recovery took 1.26–20.25 µs with no positive overshoot above the pre-fault level. The 1 Ω short is a simulation fixture. On the board, use programmable load steps.
 
 ## How to test
 
 ### First SPI transaction
 
-Select the tile. Keep PERMIT low and CS_N high during reset, and run the core clock at 10 MHz through reset and normal operation. Start with a 500 kHz SPI clock, mode 0 (idle low), MSB first. Hold CS_N low across both bytes. Allow at least 1 µs from CS_N falling to the first clock, after the last clock before releasing CS_N, and with CS_N high between frames. These are the tested host timings.
+Select the tile, start the 10 MHz core clock, and reset with PERMIT low and CS_N high. Use 500 kHz SPI, mode 0, MSB first. Hold CS_N low across both bytes. The tested timing includes 1 µs before the first clock, 1 µs after the last clock and at least 1 µs with CS_N high between frames.
 
-| Tile pin | MCU connection |
-| --- | --- |
-| ui[0], ui[1], ui[2] | CS_N, SCLK, MOSI, all driven by the MCU |
-| ui[3] | PERMIT, driven by an independent MCU GPIO |
-| uio[0] | MISO, received by the MCU. The tile releases it when deselected by CS_N. |
-| uo[0] | DRDY, toggles on every published pair. Observe both edges. |
+Connect MCU chip select, clock and MOSI to ui[0], ui[1] and ui[2]. Drive PERMIT on ui[3]. Read MISO on uio[0] (released when CS_N is high) and DRDY on uo[0].
 
-Each transaction is exactly two bytes. Byte 1 is the register address for a read, or 0x80 plus the address for a write. Byte 2 carries write data or clocks out the read result. Hex bytes `07 00` should return `53` in the second byte even with PERMIT low. This identifies the SPI path before energizing the analog circuit.
+Send the address for reads or 0x80 plus the address for writes. Byte 2 carries the data. With PERMIT low, send `07 00`: the second byte should return `53` hex, identifying the chip before the source is armed.
 
 ### Register map
 
@@ -70,4 +63,4 @@ At 10 MHz, one pair is published every 16,384 core cycles (1.6384 ms, about 610 
 
 ## External hardware
 
-Use a Tiny Tapeout GF-compatible board and a 3.3 V logic MCU or SPI adapter with common ground. Supply clock and reset from the board or test controller. DRDY can use an interrupt or GPIO polling. The source, load and sense resistor are already connected internally.
+Use a Tiny Tapeout GF-compatible board and a 3.3 V logic MCU or SPI adapter with common ground. Supply clock and reset from the board or test controller. DRDY can use an interrupt or GPIO polling.
