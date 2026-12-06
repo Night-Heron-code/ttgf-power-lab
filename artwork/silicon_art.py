@@ -18,7 +18,18 @@ def build(tile, bird, output):
     assert chip.dbu == source.dbu == 0.001
     art = region(source,(0,0)).merged().transformed(db.ICplxTrans(0.30,0,False,0,0))
     art = center(art,196000,65800)
-    letters = db.TextGenerator.default_generator().text("by BYH",chip.dbu,6)
+    # Lay out separate upper- and lowercase glyphs. KLayout's default
+    # mask font maps lowercase characters onto uppercase outlines.
+    # Coordinates are in 600 nm strokes. The open counters in the two
+    # lowercase glyphs have full-width stems through every corner.
+    def stroke(x0,y0,x1,y1):
+        return db.Region(db.Box(600*x0,600*y0,600*x1,600*y1))
+    lower_b = stroke(0,0,1,7) + (stroke(0,0,5,5) - stroke(1,1,4,4))
+    lower_y = (stroke(6,2,7,5) + stroke(6,1,11,2) + stroke(10,-2,11,5)
+               + stroke(7,-2,11,-1))
+    upper = db.TextGenerator.default_generator().text("BYH",chip.dbu,6)
+    upper = upper.moved(9000-upper.bbox().left,-upper.bbox().bottom)
+    letters = (lower_b+lower_y+upper).merged()
     # Quantize all mask edges onto the GF180 manufacturing grid.
     letters = center(letters,196000,52000).snapped(5,5)
     ink = (art + letters).merged()
