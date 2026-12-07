@@ -64,3 +64,7 @@ At 10 MHz, one pair is published every 16,384 core cycles (1.6384 ms, about 610 
 ## External hardware
 
 Use a Tiny Tapeout GF-compatible board and a 3.3 V logic MCU or SPI adapter with common ground. Supply clock and reset from the board or test controller. DRDY can use an interrupt or GPIO polling.
+
+### Silicon artwork
+
+A 22.50 µm wide night heron and the signature `by BYH` sit side by side in Metal4 along the lower tile edge. In the local GF26d whole-chip layout after metal fill, the top-metal supply straps and fill leave both outlines clear.

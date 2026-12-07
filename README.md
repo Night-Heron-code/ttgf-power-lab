@@ -30,20 +30,20 @@ These are ngspice waveforms from the extracted layout before the isolated Metal4
 | SPI activity during sampling | Post-layout simulation at 3.30 V, 25 °C, VSET 15 and ISET 16 returned **31 / 31** for voltage / current both at SPI idle and during two 500 kHz reads. Supplies and substrate were ideal in this experiment. |
 | Sustained short recovery | Twelve simulated conditions with a 20 µs fault recovered to 90% in **1.26–20.25 µs**. All settled back to their pre-fault values. |
 
-The electrical numbers are simulations and nominal design scales. Bench calibration and measured silicon results can be compared with these predictions when the chip returns. [Tiny Tapeout project](https://app.tinytapeout.com/projects/6804) · [Hardware submission](https://github.com/TinyTapeout/tinytapeout-gf-26d/pull/197) · [Official precheck](https://github.com/Night-Heron-code/ttgf-power-lab/actions/runs/47658253008)
+The electrical numbers are simulations and nominal design scales. Bench calibration and measured silicon results can be compared with these predictions when the chip returns. [Tiny Tapeout project](https://app.tinytapeout.com/projects/6804) · [Project checks](https://github.com/Night-Heron-code/ttgf-power-lab/actions/workflows/gds.yaml)
 
 ## A night heron in Metal4
 
-BYH's **「我来了」** (“Here I come”) is drawn in floating Metal4 inside a reserved 30 × 30 µm window. The wings span 28.8 µm. The lower line reads `by BYH`. The image below is rendered from the mask polygons.
+BYH's **「我来了」** (“Here I come”) is drawn in floating Metal4 along the lower edge of the tile. The bird spans 22.50 × 14.10 µm, with the 17.28 × 4.86 µm signature on its right. The complete group spans 52.88 µm. A local rerun of the GF26d whole-chip fill script kept all the strokes clear of the Metal5 power grid and dummy fill. The closest clearances were 1.15 µm to a power strap and 2.26 µm to fill. The preview shows the resulting mask geometry.
 
-<img src="docs/night-heron.png" width="280" alt="Front-facing night heron with spread wings and the by BYH signature">
+<img src="docs/night-heron.png" width="600" alt="The Metal4 night heron with by BYH on its right after whole-chip fill">
 
 ## Design files
 
 - [Final GDS](gds/tt_um_gf180_powerlab.gds) and [LEF abstract](lef/tt_um_gf180_powerlab.lef) for the tile.
 - [Analog device netlists](analog/macros.spice) for the regulated source, current sink and ADC front end.
 - [Control RTL](rtl/) and [SPI implementation and upstream license](rtl/spi_ip/). The [integration netlist](src/project.v) contains mapped digital cells and the analog macro interfaces.
-- [Silicon artwork and geometry generator](artwork/) for the heron and its signature.
+- [Final Metal4 art mask](artwork/side-signature.gds) and [placement script](artwork/stamp_side_signature.py) for the unsigned tile.
 
 ## 中文导读
 
