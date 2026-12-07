@@ -58,7 +58,8 @@ def generate(gds, dest):
             raise ValueError(f"Missing Metal4 strap on {n}")
 
     lines = ['VERSION 5.8 ;', 'BUSBITCHARS "[]" ;', 'DIVIDERCHAR "/" ;',
-             f'MACRO {top.name}', '  CLASS BLOCK ;', '  ORIGIN 0 0 ;',
+             f'MACRO {top.name}', '  CLASS BLOCK ;', f'  FOREIGN {top.name} 0 0 ;',
+             '  ORIGIN 0 0 ;',
              '  SIZE 346.640 BY 160.720 ;', '  SYMMETRY X Y ;']
     for name in sorted(pins):
         lines += [f'  PIN {name}', f'    DIRECTION {directions.get(name, "INOUT")} ;',

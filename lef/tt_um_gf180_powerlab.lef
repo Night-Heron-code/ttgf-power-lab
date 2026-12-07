@@ -3,6 +3,7 @@ BUSBITCHARS "[]" ;
 DIVIDERCHAR "/" ;
 MACRO tt_um_gf180_powerlab
   CLASS BLOCK ;
+  FOREIGN tt_um_gf180_powerlab 0 0 ;
   ORIGIN 0 0 ;
   SIZE 346.640 BY 160.720 ;
   SYMMETRY X Y ;

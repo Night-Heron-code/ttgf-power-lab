@@ -58,3 +58,5 @@ python tools/build_gds_lef.py gds/tt_um_gf180_powerlab.gds lef/tt_um_gf180_power
 ```
 
 The generator checks each port for a unique label and complete conducting-metal coverage. Near the ports it preserves the actual Metal4 fanout as obstructions, including the straps at `ui_in[3]` and `uio_oe[0]`. Outputs `uo_out[1]` and `uo_out[2]` share one intentional tie-low net, driven by the same `gf180mcu_fd_sc_mcu7t5v0__tiel` cell. The data-ready output is `uo_out[0]`.
+
+The LEF `FOREIGN` statement binds the macro to its physical GDS cell when the shuttle is assembled. Run `python test/test_lef_stream.py` to check that a wrapper referencing the macro receives its complete physical geometry. The GF26d integration regression used the routed top-level DEF, project macros and pinned LibreLane stream-out script. The original LEF reproduced 49,202 whole-chip XOR differences against the archived Magic stream. The corrected LEF produced zero differences on the same inputs.
