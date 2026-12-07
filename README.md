@@ -48,3 +48,13 @@ BYH's **「我来了」** (“Here I come”) is drawn in floating Metal4 inside
 ## 中文导读
 
 这是一个只带数字接口的片内电源实验室。最容易复现的实验是把电压设为约 1.60 V，再把负载从约 26 µA 加到 77 µA，观察电压读数是否下垂。两路读数来自同一个已锁存的采样对，采样时刻相差 22.4 µs。手册给出了每一帧 SPI 字节、读数换算和漏采判断。图中的纳秒过冲来自版图提取仿真，片上 ADC 的采样速度适合记录较慢的电源和负载变化。[阅读项目手册](docs/info.md)
+
+### GF26d routing abstract
+
+The tile exposes 43 signal pins on the top edge and nine Metal4 straps for each supply. The checked-in LEF is generated from the Metal4 conductors, port rectangles and labels in the submitted GDS. To reproduce it, install the KLayout Python module and run the following from the project root.
+
+```sh
+python tools/build_gds_lef.py gds/tt_um_gf180_powerlab.gds lef/tt_um_gf180_powerlab.lef
+```
+
+The generator checks each port for a unique label and complete conducting-metal coverage. Near the ports it preserves the actual Metal4 fanout as obstructions, including the straps at `ui_in[3]` and `uio_oe[0]`. Outputs `uo_out[1]` and `uo_out[2]` share one intentional tie-low net, driven by the same `gf180mcu_fd_sc_mcu7t5v0__tiel` cell. The data-ready output is `uo_out[0]`.
